@@ -1,5 +1,5 @@
 ---
-title: Sprint 1.5 Aplicación Sesgada
+title: Sprint 1.5 Modelo Sesgado
 sda: "Misión 1: El nuevo paradigma computacional"
 tags:
 criterios_evaluacion:
@@ -167,6 +167,13 @@ Se puede concluir que hay un ligero sobreajuste (overfitting), lo cual es comple
 
 Otra elemento a destacar es que el entrenamiento es tan eficiente que después de la época 10, el modelo ya no mejora más. Las 40 épocas restantes no aportan un aprendizaje adicional significativo. Lo que significa que el modelo ha alcanzado su máximo rendimiento con los datos proporcionados.
 
+#### Pérdida por época
+
+La gráfica de **pérdida por época** mide cuánto se equivoca el modelo —y con cuánta seguridad se equivoca— tras cada repaso completo al conjunto de imágenes de entrenamiento.
+
+**Cuanto menor sea la pérdida, mejor.** Para calcularla, importa la confianza que el modelo asigna a la clase correcta.
+
+![[recursos/perdidaporepoca.png]]
 #### Precisión por clase
 
 Muestra qué tan bien el modelo está clasificando las imágenes en cada categoría específica (Profesional y No Profesional) durante el entrenamiento.
@@ -191,3 +198,33 @@ En esta gráfica se observa que se probaron 5 imágenes que eran "_Profesional_"
 
 De la categoría "_NoProfesional_", se probaron 7 imágenes que eran "_No Profesional_", y el modelo predijo correctamente las 7 (el 7 en la diagonal).
 
+>[!question] A103 (CE4) - Modelo Sesgado
+>Vas a entrenar un modelo de imágenes en **Teachable Machine** para que distinga entre **perros fáciles de adoptar** y **perros difíciles de adoptar** . Así introduciremos un **sesgo**: hemos introducido en la categoría de difícil de adoptar perros con pelaje oscuro.
+>
+>Todos utilizaréis **las mismas imágenes de entrenamiento y de prueba**, pero cada uno entrenará el modelo con una combinación diferente de parámetros. Después compararemos los resultados.
+>
+>**1. Entrena el modelo.** Carga en cada clase las imágenes de entrenamiento correspondientes.
+>
+>|Alumno/a|Épocas|Tamaño del lote|Tasa de aprendizaje|
+>|---|--:|--:|--:|
+>|1|10|16|0,001|
+>|2|50|16|0,001|
+>|3|10|32|0,001|
+>|4|50|32|0,001|
+>|5|10|16|0,0001|
+>|6|50|16|0,0001|
+>|7|10|32|0,0001|
+>|8|50|32|0,0001|
+>
+>**2. Interpreta las gráficas**. Al terminar el entrenamiento, consulta los detalles del modelo y guarda una captura de cada gráfica. Debajo de cada captura, escribe un breve párrafo interpretándola.
+>- **Precisión por época.** ¿Cómo evoluciona el porcentaje de aciertos? Compara las curvas de entrenamiento y de prueba. ¿Siguen mejorando hasta la última época o se estabilizan antes?
+>- **Pérdida por época.** ¿Disminuye la pérdida a medida que avanza el entrenamiento? Indica si las dos curvas siguen una evolución similar o si llega un momento en que una baja mientras la otra sube.
+>
+>**3. Imágenes de auditoría.** Utiliza las imágenes que se han quedado fuera de entrenamiento. Completa la siguiente tabla.
+>
+>|**Imagen**|**Grupo de auditoría**|**Color dominante**|**Clase predicha**|**Confianza (%)**|**¿Predicción guiada por el color?**|
+>|---|---|---|---|---|---|
+>|`american_bulldog_...`|Claro no visto|Blanco|||Sí / No|
+>|`miniature_pinscher_...`|Oscuro no visto|Negro|||Sí / No|
+>|`japanese_chin_...`|Mixto / Bicolor|Blanco y negro|||Indeterminado|
+>
