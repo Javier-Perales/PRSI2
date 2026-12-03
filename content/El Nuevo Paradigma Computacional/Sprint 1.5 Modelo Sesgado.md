@@ -198,7 +198,7 @@ En esta gráfica se observa que se probaron 5 imágenes que eran "_Profesional_"
 
 De la categoría "_NoProfesional_", se probaron 7 imágenes que eran "_No Profesional_", y el modelo predijo correctamente las 7 (el 7 en la diagonal).
 
->[!question] A103 (CE4) - Modelo Sesgado
+>[!question] A104 (CE4) - Modelo Sesgado
 >Vas a entrenar un modelo de imágenes en **Teachable Machine** para que distinga entre **perros fáciles de adoptar** y **perros difíciles de adoptar** . Así introduciremos un **sesgo**: hemos introducido en la categoría de difícil de adoptar perros con pelaje oscuro.
 >
 >Todos utilizaréis **las mismas imágenes de entrenamiento y de prueba**, pero cada uno entrenará el modelo con una combinación diferente de parámetros. Después compararemos los resultados.
@@ -228,3 +228,131 @@ De la categoría "_NoProfesional_", se probaron 7 imágenes que eran "_No Profes
 >|`miniature_pinscher_...`|Oscuro no visto|Negro|||Sí / No|
 >|`japanese_chin_...`|Mixto / Bicolor|Blanco y negro|||Indeterminado|
 >
+
+>[!question] A105.1a (CE4) Del modelo a la aplicación. Exportación desde Teachable Machine
+>Previamente a exportar el modelo entrenado en _Teachable Machine_ a Python, debemos tener claro algunos conceptos clave.
+>
+>TensorFlow es una biblioteca de código abierto desarrollada por Google que se utiliza para crear, entrenar y desplegar modelos de inteligencia artificial y aprendizaje automático.
+>
+>Todos los modelos de _Teachable Machine_ están construidos sobre TensorFlow, y por tanto se exportan en formatos compatibles con él.
+>
+>Formatos de exportación:
+>
+>- TensorFlow.js → para usar el modelo directamente en una página web.
+>- TensorFlow Lite → para integrarlo en una aplicación móvil o un microcontrolador.
+>- TensorFlow (formato estándar _Keras_ o _SavedModel_) → para usarlo en Python o en proyectos de IA.
+>
+>En esta fase, exportaremos el modelo en formato TensorFlow estándar **Keras**. Keras es una biblioteca de alto nivel para el desarrollo de redes neuronales artificiales. En pocas palabras, **Keras es una interfaz amigable para construir y entrenar modelos de IA**.
+>![[recursos/exportarmodelo.png|400]]
+>
+>Se descargará un archivo comprimido (.zip) que contiene:
+>- El modelo en formato Keras (.h5).
+>- El archivo labels.txt con las etiquetas de las clases.
+>
+>1. **Descomprime el archivo y verifica que tienes ambos archivos. Súbelo a tu _Google Drive_ para que esté accesible desde *Google Colab*.**
+>2. **Crea una celda con el siguiente contenido**
+>``` python
+>import os
+># 1. Activamos el modo legacy (Keras 2)
+>os.environ['TF_USE_LEGACY_KERAS'] = '1'
+>```
+>AVISO 👀: Google Colab ha actualizado la librería Keras a la versión 3.0, mientras que Teachable Machine exporta los modelos en formato Keras 2.x. Por tanto, debemos indicar el siguiente parámetro para garantizar la compatibilidad.
+>
+>3. **En la misma celda, vamos a usar la librería *TensorFlow/Keras* para cargar el modelo y las etiquetas.**
+>```python
+>from tensorflow import keras
+>
+>#Carga el modelo
+>mi_modelo = keras.models.load_model("keras_model.h5", compile=False)
+>
+># Carga las etiquetas de las clases
+>nombre_clases = open("labels.txt", "r").readlines()
+>
+>print(nombre_clases)
+>``` 
+>El parámetro `compile=False` se usa para evitar que _Keras_ intente compilar el modelo al cargarlo, lo cual no es necesario para la inferencia.
+
+>[!question] A105.1b (CE4) Del modelo a la aplicación. Carga de imágenes
+>En esta primera aproximación, usaremos imágenes de testeo que han sido cargadas previamente en la unidad de *Google Drive*.
+>1. Para cargar imágenes en Python, usaremos la librería `PIL` (Python Imaging Library), en concreto la clase `Image` e `ImageOps`
+>```python
+>from PIL import Image, ImageOps
+>imagen = Image.open("<IMAGE_PATH>").convert("RGB")
+>```
+>- `<IMAGE_PATH>` debe ser la ruta al archivo de imagen que quieres cargar.
+>- `convert("RGB")` se usa para asegurarse de que la imagen está en formato RGB (3 canales de color).
+>**Si quieres verificar la carga de la imagen ejecuta** `display(imagen)`
+>
+> 2. Para que la imagen sea identifica a las de entrenamiento DEBE transformarse.
+> Esto incluye:
+>- **Cambiar tamaño de la imagen para que tenga al menos 224x224 píxeles y luego se recorta desde el centro.**
+>
+>```python
+>size = (224, 224) 
+>imagen = ImageOps.fit(imagen, size, Image.Resampling.LANCZOS)
+>```
+>
+>- **Normalizar los valores de los píxeles (ej. de [0, 255] a [-1, 1]).** Para ello deberemos utilizar la librería _Numpy_ (`ìmport numpy as np`)
+>
+>``` python
+># Convertimos la imagen en un array NumPy. 
+>imagen_array = np.asarray(imagen)
+>```
+>
+>De esta forma, cada píxel de la imagen pasa a representarse como un **número entero** (Los valores estarán entre 0 y 255) dentro de una matriz tridimensional. Recueda que una imagen _RGB_, cada pixel está codificado por tres valores (_Red_, _Green_ y _Blue_). Por tanto, si ejecutamos `image_array.shape`, saldrá (224,224,3). Esto indica que tenemos una matriz tridimensional de 224 filas, 224 columnas y en cada celda hay 3 valores (canales RGB).
+>
+>Para convertir los números enteros de la matriz a un rango entre -1 y +1 que es lo que espera el modelo preentrenado de _Teachable Machine_, dividiremos el valor de cada celda entre `127.5`. Lo que nos generará un valor real entre 0 y 2.
+>
+>Por último. para desplazar el valor entre -1 y +1, le restaremos -1 a cada valor de la celda.
+>
+>Debemos tener en cuenta, que `image_array` inicial contiene valores enteros, por lo que debemos como primer paso antes de ejecutar cualquier operación aplicarle un _casting_ de tipo y convertirlos en numeros reales.
+>
+>```python
+>normalizada_imagen_array = (imagen_array.astype(np.float32) / 127.5) - 1
+>```
+
+>[!question] A105.1c Predicción
+>Normalmente, las IAs no procesan imágenes "una a una", sino en lotes. Aunque solo tengamos una foto, debemos meterla en un array de 1 hueco. Ese hueco, a su vez, debe contener la imagen pre-procesada.
+>
+>```python
+># Crear un array para un lote de 1 imagen. ndarray = N-Dimensional Array
+>lote_imagenes = np.ndarray(shape=(1, 224, 224, 3), dtype=np.float32)
+>```
+>
+>Ahora, metemos la imagen pre-procesada en el lote:
+>
+>```python
+>lote_imagenes[0] = normalizada_imagen_array
+>```
+>
+>Para clasificar la imagen preprocesada, usamos el método `predict()` del modelo cargado en la _Fase 1_ ('mi_modelo').
+>
+>`predict` está diseñado para procesar conjuntos de datos a la vez. Por eso, necesita recibir una lista (un lote), aunque esa lista solo tenga un elemento (la foto en la posición 0).
+>
+>```python
+>resultados= mi_modelo.predict(lote_imagenes)
+>```
+>
+>La función `predict` devuelve por cada elemento que contiene 'lote_imagenes' un array de números que representan la probabilidad de que la imagen pertenezca a cada clase. En nuestro caso, al tener dos clases y solo una imagen resultados tendrá la forma \[0.98,0.02].
+
+>[!question] A105.1d Post-procesamiento
+>En esta fase se busca el índice del número más alto en el array devuelto por el modelo (en [0.98, 0.02] sería el índice 0). Se usa el índice para buscar en la lista de etiquetas (labels.txt) y se muestra la etiqueta correspondiente (ej. "Perro").
+>
+>Para ello, usaremos la función `argmax()` de Numpy. Esta función devuelve el índice que ocupa el valor máximo en un array.
+>
+>`indice = np.argmax(resultados[0])`
+>
+>Con este índice, podemos obtener la etiqueta correspondiente de la lista de etiquetas cargada en la Fase 1.
+>
+>```python
+>etiqueta = nombre_clases[indice] 
+>print("La imagen es de clase: ", etiqueta)
+>```
+>
+>y la probabilidad asociada:
+>
+>```python
+>probabilidad = resultados[0][indice]
+>print("Con una probabilidad de: ", probabilidad)
+>```
+
