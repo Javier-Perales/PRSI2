@@ -198,6 +198,10 @@ En esta gráfica se observa que se probaron 5 imágenes que eran "_Profesional_"
 
 De la categoría "_NoProfesional_", se probaron 7 imágenes que eran "_No Profesional_", y el modelo predijo correctamente las 7 (el 7 en la diagonal).
 
+# 3. Del modelo a la aplicación
+
+## 3.1 Inferencia
+
 >[!question] A104 (CE4) - Modelo Sesgado
 >Vas a entrenar un modelo de imágenes en **Teachable Machine** para que distinga entre **perros fáciles de adoptar** y **perros difíciles de adoptar** . Así introduciremos un **sesgo**: hemos introducido en la categoría de difícil de adoptar perros con pelaje oscuro.
 >
@@ -287,7 +291,7 @@ De la categoría "_NoProfesional_", se probaron 7 imágenes que eran "_No Profes
 >size = (224, 224) 
 >imagen = ImageOps.fit(imagen, size, Image.Resampling.LANCZOS)
 >```
->- **Normalizar los valores de los píxeles (ej. de [0, 255] a [-1, 1]).** Para ello deberemos utilizar la librería _Numpy_ (`ìmport numpy as np`)
+>- **Normalizar los valores de los píxeles (ej. de \[0, 255] a \[-1, 1]).** Para ello deberemos utilizar la librería _Numpy_ (`ìmport numpy as np`)
 >``` python
 ># Convertimos la imagen en un array NumPy. 
 >imagen_array = np.asarray(imagen)
@@ -337,3 +341,21 @@ De la categoría "_NoProfesional_", se probaron 7 imágenes que eran "_No Profes
 >print("Con una probabilidad de: ", probabilidad)
 >```
 
+## 3.2 Evaluación por lote
+
+En esta sección, evaluaremos el rendimiento del modelo en un conjunto de datos de prueba. El objetivo es automatizar la inferencia para todas las imagenes que se encuentren en una carpeta y generar como salida un informe con las predicciones realizadas.
+
+>[!question] A105.2 Preparación del lote y refactorización del código
+>1. En Google Drive, debemos tener una carpeta `test` que contiene las imágenes de prueba.
+>2. Vamos a crear una variable que contenga un array con el nombre de cada imagen de prueba. Para ello, usaremos la librería `os` de Python.
+>`lista_archivos = os.listdir("<TEST_CARPETA_PATH>")`
+>Si imprimimos `lista_archivos`, veremos que contiene el nombre de cada imagen en la carpeta de prueba `print(lista_archivos)`.
+>
+>3. Ahora deberíamos recorrer el array `lista_archivos` y generar un lote que las contenga para clasificarlas.
+>4. Visualiza los resultados de la clasificación. 
+>	- Título de los objetos de prueba centrado a 70 caracteres.
+>	- Nombre del fichero: alineación izquierda 40 caracteres.
+>	- Nombre clase predicha: alineación izquierda 15 caracteres.
+>	- Confianza: alineación derecha, número real con 1 digito entero y 9 decimales.
+>
+>
