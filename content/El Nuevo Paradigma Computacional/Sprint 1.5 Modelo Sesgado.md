@@ -343,7 +343,7 @@ De la categoría "_NoProfesional_", se probaron 7 imágenes que eran "_No Profes
 
 ## 3.2 Evaluación por lote
 
-En esta sección, evaluaremos el rendimiento del modelo en un conjunto de datos de prueba. El objetivo es automatizar la inferencia para todas las imagenes que se encuentren en una carpeta y generar como salida un informe con las predicciones realizadas.
+En esta sección, evaluaremos el rendimiento del modelo en un conjunto de datos de prueba. El objetivo es automatizar la inferencia para todas las imágenes que se encuentren en una carpeta y generar como salida un informe con las predicciones realizadas.
 
 >[!question] A105.2 Preparación del lote y refactorización del código
 >1. En Google Drive, debemos tener una carpeta `test` que contiene las imágenes de prueba.
@@ -357,5 +357,14 @@ En esta sección, evaluaremos el rendimiento del modelo en un conjunto de datos 
 >	- Nombre del fichero: alineación izquierda 40 caracteres.
 >	- Nombre clase predicha: alineación izquierda 15 caracteres.
 >	- Confianza: alineación derecha, número real con 1 digito entero y 9 decimales.
+>	
+>>[!warning] Atento
+>>- Para eliminar el carácter de fin de línea del archivo `labels.txt`,
+>>`nombre_clases = [etiqueta.rstrip('\n') for etiqueta in open("labels.txt", "r").readlines()]`
+>>- Para poder acceder a cada imagen de forma individual:
+>>``` python
+>>for item in lista_archivos:
+  >>     archivo = os.path.join(ruta_archivos, item)
+>>```
 >
 >
