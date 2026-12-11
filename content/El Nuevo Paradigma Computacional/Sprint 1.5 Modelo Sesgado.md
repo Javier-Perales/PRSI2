@@ -345,7 +345,7 @@ De la categoría "_NoProfesional_", se probaron 7 imágenes que eran "_No Profes
 
 En esta sección, evaluaremos el rendimiento del modelo en un conjunto de datos de prueba. El objetivo es automatizar la inferencia para todas las imágenes que se encuentren en una carpeta y generar como salida un informe con las predicciones realizadas.
 
->[!question] A105.2 Preparación del lote y refactorización del código
+>[!question] A105.2a Preparación del lote y refactorización del código
 >1. En Google Drive, debemos tener una carpeta `test` que contiene las imágenes de prueba.
 >2. Vamos a crear una variable que contenga un array con el nombre de cada imagen de prueba. Para ello, usaremos la librería `os` de Python.
 >`lista_archivos = os.listdir("<TEST_CARPETA_PATH>")`
@@ -368,3 +368,57 @@ En esta sección, evaluaremos el rendimiento del modelo en un conjunto de datos 
 >>```
 >
 >
+
+## 3.3 Representación de los resultados
+Para realizar la visualización y representación gráfica de los resultados, vamos a utilizar la libreria **pandas**.
+
+Funciona de forma similar a una hoja de cálculo:
+![[recursos/StructuresPanda.png]]
+
+En código sería:
+
+``` python
+import pandas as pd 
+
+# 1. Crear cada Series por separado con su etiqueta de columna (Column label) 
+cars = pd.Series(["VW", "Ford", "Toyota", "Nissan"], name="Cars") 
+in_stock = pd.Series([25, 4, 10, 0], name="In stock") 
+# 2. Combinar ambas Series en un DataFrame por columnas (axis=1) 
+df = pd.concat([cars, in_stock], axis=1) 
+print(df)
+```
+
+**Función DataFrame**
+
+`pd.DataFrame(data=None, index=None, columns=None, dtype=None, copy=None)`
+Los tres primeros parámetros definen directamente las partes visibles de la tabla: los valores internos (`Data`), las etiquetas de las columnas (`Column name`) y el índice de las filas (`Index number`):
+
+![[recursos/dataframe.png]]
+
+```python
+import pandas as pd
+
+datos = [
+    ["Toyota", "White", 150043, 4, "$4,000"],
+    ["Honda",  "Red",    87899, 4, "$5,000"],
+    ["Toyota", "Blue",   32549, 3, "$7,000"],
+    ["BMW",    "Black",  11179, 5, "$22,000"],
+    ["Nissan", "White", 213095, 4, "$3,500"]
+]
+
+columnas = ["Make", "Colour", "Odometer", "Doors", "Price"]
+
+df = pd.DataFrame(data=datos, columns=columnas)
+print(df)
+```
+
+Si quisiéramos sustituir la columna de los índices por valores del estilo *registro 1, registro 2...*
+
+```python
+indices = ["registro 1", "registro 2", "registro 3", "registro 4", "registro 5"]
+df = pd.DataFrame(data=datos, index=indices, columns=columnas)
+```
+
+>[!question]  A105.2b Representación de un dataframe
+>Con los resultados obtenidos en el punto anterior, visualiza un *DataFrame* donde la columna de los índices sea el nombre de los archivos, las columnas los nombres de las clases y los datos los porcentajes de confianza en la clasificación.
+
